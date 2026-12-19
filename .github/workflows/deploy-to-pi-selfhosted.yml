@@ -19,6 +19,10 @@ jobs:
           echo "Running on $(uname -a)"
           echo "Working dir: $GITHUB_WORKSPACE"
 
+      - name: Build static site
+        run: |
+          python3 scripts/build.py --output "$GITHUB_WORKSPACE/_site"
+
       # create a timestamped backup of current webroot
       - name: Backup current webroot (optional)
         run: |
@@ -28,8 +32,8 @@ jobs:
 
       - name: Rsync to webroot
         run: |
-          # --delete removes files on the server that are not in the repo
-          sudo rsync -av --delete --exclude='.git' "$GITHUB_WORKSPACE"/ /var/www/html/
+          # --delete removes files on the server that are not in the built site
+          sudo rsync -av --delete "$GITHUB_WORKSPACE/_site"/ /var/www/html/
 
       - name: Fix ownership & permissions
         run: |
